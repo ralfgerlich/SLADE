@@ -177,6 +177,7 @@ void MapEditorWindow::setupMenu()
 	menu_editor->AppendSeparator();
 	SAction::fromId("mapw_draw_lines")->addToMenu(menu_editor);
 	SAction::fromId("mapw_draw_shape")->addToMenu(menu_editor);
+	SAction::fromId("mapw_build_stairs")->addToMenu(menu_editor);
 	SAction::fromId("mapw_edit_objects")->addToMenu(menu_editor);
 	SAction::fromId("mapw_mirror_x")->addToMenu(menu_editor);
 	SAction::fromId("mapw_mirror_y")->addToMenu(menu_editor);

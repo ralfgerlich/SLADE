@@ -43,6 +43,7 @@
     // Edit (2D)
     { "type": "action", "id": "mapw_draw_lines" },
     { "type": "action", "id": "mapw_draw_shape" },
+    { "type": "action", "id": "mapw_build_stairs" },
     { "type": "action", "id": "mapw_edit_objects" },
     { "type": "action", "id": "mapw_mirror_x" },
     { "type": "action", "id": "mapw_mirror_y" },
@@ -82,7 +83,7 @@
     },
     {
       "name": "edit_2d",
-      "item_ids": [ "mapw_draw_lines", "mapw_draw_shape", "mapw_edit_objects", "mapw_mirror_x", "mapw_mirror_y" ]
+      "item_ids": [ "mapw_draw_lines", "mapw_draw_shape", "mapw_build_stairs", "mapw_edit_objects", "mapw_mirror_x", "mapw_mirror_y" ]
     },
     {
       "name": "sectors_mode",
