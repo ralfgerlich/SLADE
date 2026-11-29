@@ -70,17 +70,34 @@ void CurveToolOverlay::drawOverlay(Context& dc) const
 {
 	CurveTool& curve_tool = context_->curveTool();
 
+	auto &lines = curve_tool.lines();
 	auto &curves = curve_tool.curves();
+	std::size_t nLines = lines.size();
+
+	dc.setColourFromConfig(ccfg::MapEditor::CurveTool);
 
 	// Draw the lines
-	// TODO
+	dc.line_thickness = 2.0f;
+	vector<Rectf> lines_to_draw;
+	for (std::size_t i = 0; i < nLines; i++) 
+	{
+		auto line = lines[i];
+		auto curve = curves[i];
+
+		Vec2d last = curve_tool.line_start(line);
+
+		for (Vec2d point: curve)
+		{
+			lines_to_draw.emplace_back(last, point);
+			last = point;
+		}
+		lines_to_draw.emplace_back(last, curve_tool.line_end(line));
+	}
+	dc.drawLines(lines_to_draw);
 
 	// Draw the points on top
 	for (auto &points: curves)
 	{
-		// TODO: Set up own configuration
-		dc.setColourFromConfig(colourconfig::MapEditor::LineSplit);
-
 		// Draw points
 		auto          ps_type = map2d_vertex_round ? PointSpriteType::Circle : PointSpriteType::Textured;
 		dc.pointsprite_type   = ps_type;

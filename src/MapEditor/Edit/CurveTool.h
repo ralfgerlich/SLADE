@@ -15,7 +15,11 @@ public:
 	void apply_splits();
 	void cancel();
 
+	const std::vector<MapLine*>& lines() const { return lines_; }
 	const std::vector<Curve>& curves() const { return curves_; }
+
+	Vec2d line_start(const MapLine* line) const;
+	Vec2d line_end(const MapLine* line) const;
 private:
 	MapEditContext* 		context_;
 

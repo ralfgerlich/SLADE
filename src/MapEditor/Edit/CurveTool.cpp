@@ -106,18 +106,29 @@ void CurveTool::recalculate_curves()
 }
 
 // -----------------------------------------------------------------------------
+// Get the start point of the line (considers flipping)
+// -----------------------------------------------------------------------------
+Vec2d CurveTool::line_start(const MapLine* line) const
+{
+	return (curve_flip ? line->end() :  line->start());
+}
+
+// -----------------------------------------------------------------------------
+// Get the end point of the line (considers flipping)
+// -----------------------------------------------------------------------------
+Vec2d CurveTool::line_end(const MapLine* line) const
+{
+	return (curve_flip ? line->start() :  line->end());
+}
+
+
+// -----------------------------------------------------------------------------
 // Calculate curve points for a single curve
 // -----------------------------------------------------------------------------
 void CurveTool::calculate_curve(Curve &curve_points, MapLine *line)
 {
-	Vec2d start = line->start();
-	Vec2d end = line->end();
-
-	if (curve_flip)
-	{
-		// Flip direction
-		std::swap(start, end);
-	}
+	const Vec2d start = line_start(line);
+	const Vec2d end = line_end(line);
 
 	// Vector along the line
 	const Vec2d xvec = end - start;
