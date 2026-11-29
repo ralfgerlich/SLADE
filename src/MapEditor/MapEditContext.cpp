@@ -35,6 +35,8 @@
 #include "MapEditContext.h"
 #include "App.h"
 #include "Edit/AlignmentEngine.h"
+#include "Edit/CurveTool.h"
+#include "Edit/CurveToolController.h"
 #include "Edit/Edit2D.h"
 #include "Edit/Edit3D.h"
 #include "Edit/Input.h"
@@ -54,6 +56,7 @@
 #include "ItemSelection.h"
 #include "MapChecks.h"
 #include "MapEditor.h"
+#include "MapEditor/Renderer/2D/CurveToolOverlay.h"
 #include "MapEditor/Renderer/2D/LineSplitView.h"
 #include "MapEditor/Renderer/Overlays/InfoOverlay3d.h"
 #include "MapEditor/Renderer/Overlays/LineTextureOverlay.h"
@@ -160,6 +163,7 @@ void populateContextMenu2D(wxMenu& menu, Mode edit_mode, const ItemSelection& se
 			SAction::fromId("mapw_line_tagedit")->addToMenu(&menu, true);
 			SAction::fromId("mapw_line_flip")->addToMenu(&menu, true);
 			SAction::fromId("mapw_split_lines")->addToMenu(&menu, true);
+			SAction::fromId("mapw_curve_tool")->addToMenu(&menu, true);
 			SAction::fromId("mapw_line_correctsectors")->addToMenu(&menu, true);
 		}
 	}
@@ -349,11 +353,13 @@ MapEditContext::MapEditContext() :
 	input_        = std::make_unique<Input>(*this);
 	line_draw_    = std::make_unique<LineDraw>(*this);
 	line_split_   = std::make_unique<LineSplit>(*this);
+	curve_tool_   = std::make_unique<CurveTool>(*this);
 	move_objects_ = std::make_unique<MoveObjects>(*this);
 	object_edit_  = std::make_unique<ObjectEdit>(*this);
 
 	// Controllers
 	line_split_controller_ = std::make_unique<LineSplitController>(*this);
+	curve_tool_controller_ = std::make_unique<CurveToolController>(*this);
 
 	// Info Overlays
 	info_vertex_ = std::make_unique<VertexInfoOverlay>();
@@ -2282,6 +2288,13 @@ bool MapEditContext::handleAction(string_view id)
 	else if (id == "mapw_split_lines" && mouse_state == Input::MouseState::Normal)
 	{
 		line_split_controller_->begin();
+		return true;
+	}
+
+	// Start curve tool
+	else if (id == "mapw_curve_tool" && mouse_state == Input::MouseState::Normal)
+	{
+		curve_tool_controller_->begin();
 		return true;
 	}
 
