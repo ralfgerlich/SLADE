@@ -33,6 +33,7 @@
 #include "CurveTool.h"
 #include "MapEditor/MapEditContext.h"
 #include "Utility/MathStuff.h"
+#include "SLADEMap/SLADEMap.h"
 #include "SLADEMap/MapObject/MapLine.h"
 
 using namespace slade;
@@ -74,7 +75,20 @@ void CurveTool::begin(std::vector<MapLine*> lines)
 // -----------------------------------------------------------------------------
 void CurveTool::apply_splits()
 {
-	// TODO
+	std::size_t nLines = lines_.size();
+
+	for (std::size_t i = 0; i < nLines; i++)
+	{
+		auto line = lines_[i];
+		auto curve = curves_[i];
+
+		// Create the actual line
+		std::vector<Vec2d> points;
+		points.push_back(line_start(line));
+		points.insert(points.end(), curve.begin(), curve.end());
+		points.push_back(line_end(line));
+		context_->map().createPolyline(points);
+	}
 
 	lines_.clear();
 }
