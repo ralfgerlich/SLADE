@@ -73,7 +73,7 @@ void CurveTool::begin(std::vector<MapLine*> lines)
 // -----------------------------------------------------------------------------
 // Applys the splits and resets the operation
 // -----------------------------------------------------------------------------
-void CurveTool::apply_splits()
+void CurveTool::applySplits()
 {
 	std::size_t nLines = lines_.size();
 
@@ -84,9 +84,9 @@ void CurveTool::apply_splits()
 
 		// Create the actual line
 		std::vector<Vec2d> points;
-		points.push_back(line_start(line));
+		points.push_back(lineStart(line));
 		points.insert(points.end(), curve.begin(), curve.end());
-		points.push_back(line_end(line));
+		points.push_back(lineEnd(line));
 		context_->map().createPolyline(points);
 	}
 
@@ -122,7 +122,7 @@ void CurveTool::recalculate_curves()
 // -----------------------------------------------------------------------------
 // Get the start point of the line (considers flipping)
 // -----------------------------------------------------------------------------
-Vec2d CurveTool::line_start(const MapLine* line) const
+Vec2d CurveTool::lineStart(const MapLine* line) const
 {
 	return (curve_flip ? line->end() :  line->start());
 }
@@ -130,7 +130,7 @@ Vec2d CurveTool::line_start(const MapLine* line) const
 // -----------------------------------------------------------------------------
 // Get the end point of the line (considers flipping)
 // -----------------------------------------------------------------------------
-Vec2d CurveTool::line_end(const MapLine* line) const
+Vec2d CurveTool::lineEnd(const MapLine* line) const
 {
 	return (curve_flip ? line->start() :  line->end());
 }
@@ -141,8 +141,8 @@ Vec2d CurveTool::line_end(const MapLine* line) const
 // -----------------------------------------------------------------------------
 void CurveTool::calculate_curve(Curve &curve_points, MapLine *line)
 {
-	const Vec2d start = line_start(line);
-	const Vec2d end = line_end(line);
+	const Vec2d start = lineStart(line);
+	const Vec2d end = lineEnd(line);
 
 	// Vector along the line
 	const Vec2d xvec = end - start;

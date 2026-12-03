@@ -94,7 +94,7 @@ void CurveToolController::begin()
 void CurveToolController::apply()
 {
 	// Apply the splits
-	context_->curveTool().apply_splits();
+	context_->curveTool().applySplits();
 
 	context_->renderer().clearToolOverlay();
 

@@ -12,14 +12,14 @@ public:
 	explicit CurveTool(MapEditContext& context) : context_(&context) {}
 
 	void begin(std::vector<MapLine*> lines);
-	void apply_splits();
+	void applySplits();
 	void cancel();
 
 	const std::vector<MapLine*>& lines() const { return lines_; }
 	const std::vector<Curve>& curves() const { return curves_; }
 
-	Vec2d line_start(const MapLine* line) const;
-	Vec2d line_end(const MapLine* line) const;
+	Vec2d lineStart(const MapLine* line) const;
+	Vec2d lineEnd(const MapLine* line) const;
 private:
 	MapEditContext* 		context_;
 
