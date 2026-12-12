@@ -20,6 +20,7 @@ public:
 	~LineSplitController() override;
 
 	std::string toolName() override { return "Line Splitting"; }
+	std::string toolID() override { return "line_split"; }
 
 	bool canActivate() override;
 	void activate() override;

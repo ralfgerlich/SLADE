@@ -20,6 +20,7 @@ public:
 	~CurveToolController() override;
 
 	std::string toolName() override { return "Curve Tool"; }
+	std::string toolID() override { return "curve"; }
 
 	bool canActivate() override;
 	void activate() override;
