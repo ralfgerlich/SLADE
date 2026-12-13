@@ -117,8 +117,8 @@ ToolOverlay* LineSplitController::overlay() const
 // -----------------------------------------------------------------------------
 void LineSplitController::populateFeatureHelp(std::vector<string>& help_lines)
 {
-	auto key_split_inc = KeyBind::bind("me2d_split_reg_inc").keysAsString();
-	auto key_split_dec = KeyBind::bind("me2d_split_reg_dec").keysAsString();
+	auto key_split_inc = KeyBind::bind("m2ed_line_split_inc").keysAsString();
+	auto key_split_dec = KeyBind::bind("me2d_line_split_dec").keysAsString();
 	help_lines.push_back(fmt::format("{} = Increase split count", key_split_inc));
 	help_lines.push_back(fmt::format("{} = Decrease split count", key_split_dec));
 }
@@ -143,13 +143,13 @@ void LineSplitController::apply()
 bool LineSplitController::onKeyBindPress(string_view name)
 {
 	// Increase line split count
-	if (name == "me2d_split_reg_inc")
+	if (name == "m2ed_line_split_inc")
 	{
 		context_->lineSplit().changeSplits(1);
 	}
 
 	// Decrease line split count
-	else if (name == "me2d_split_reg_dec")
+	else if (name == "me2d_line_split_dec")
 	{
 		context_->lineSplit().changeSplits(-1);
 	}
