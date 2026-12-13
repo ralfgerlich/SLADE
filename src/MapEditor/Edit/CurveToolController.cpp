@@ -113,9 +113,23 @@ gl::draw2d::ToolOverlay* CurveToolController::overlay() const
 	return view_.get();
 }
 
+// -----------------------------------------------------------------------------
+// Provide the tool panel
+// -----------------------------------------------------------------------------
 wxWindow* CurveToolController::toolPanel(wxWindow* parent)
 {
 	return new CurveToolPanel(parent, this);
+}
+
+// -----------------------------------------------------------------------------
+// Provide key bind descriptions
+// -----------------------------------------------------------------------------
+void CurveToolController::populateFeatureHelp(std::vector<string>& help_lines)
+{
+	auto key_split_inc = KeyBind::bind("m2ed_line_split_inc").keysAsString();
+	auto key_split_dec = KeyBind::bind("me2d_line_split_dec").keysAsString();
+	help_lines.push_back(fmt::format("{} = Increase split count", key_split_inc));
+	help_lines.push_back(fmt::format("{} = Decrease split count", key_split_dec));
 }
 
 // -----------------------------------------------------------------------------
@@ -139,4 +153,26 @@ void CurveToolController::cancel()
 {
 	// Cancel the operation
 	context_->curveTool().cancel();
+}
+
+// -----------------------------------------------------------------------------
+// Handle key press
+// -----------------------------------------------------------------------------
+bool CurveToolController::onKeyBindPress(string_view name)
+{
+	// Increase line split count
+	if (name == "m2ed_line_split_inc")
+	{
+		context_->curveTool().changeSplits(1);
+		config_changed();
+	}
+
+	// Decrease line split count
+	else if (name == "me2d_line_split_dec")
+	{
+		context_->curveTool().changeSplits(-1);
+		config_changed();
+	}
+
+	return ToolController::onKeyBindPress(name);
 }
