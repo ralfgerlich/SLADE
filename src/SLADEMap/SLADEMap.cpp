@@ -53,6 +53,7 @@
 #include "MapSpecials/MapSpecials.h"
 #include "Utility/Debuggable.h"
 #include "Utility/MathStuff.h"
+#include "Utility/Profile.h"
 #include "Utility/Vector.h"
 
 using namespace slade;
@@ -1123,67 +1124,83 @@ void SLADEMap::createPolyline(const std::vector<Vec2d>& points)
 {
 	std::vector<Vec2d> collected_points = points;
 
-	// Add extra points if any lines overlap existing vertices
-	for (unsigned a = 0; a < collected_points.size() - 1; a++)
 	{
-		auto v = vertices().firstCrossed({ collected_points[a], collected_points[a + 1] });
-		while (v)
+		ScopedTimer timer("add extra points");
+		// Add extra points if any lines overlap existing vertices
+		for (unsigned a = 0; a < collected_points.size() - 1; a++)
 		{
-			collected_points.insert(collected_points.begin() + a + 1, Vec2d(v->xPos(), v->yPos()));
-			a++;
-			v = vertices().firstCrossed({ collected_points[a], collected_points[a + 1] });
+			auto v = vertices().firstCrossed({ collected_points[a], collected_points[a + 1] });
+			while (v)
+			{
+				collected_points.insert(collected_points.begin() + a + 1, Vec2d(v->xPos(), v->yPos()));
+				a++;
+				v = vertices().firstCrossed({ collected_points[a], collected_points[a + 1] });
+			}
 		}
 	}
 
-	// Create vertices
-	for (const auto& draw_point : collected_points)
-		createVertex(draw_point, 1);
+	{
+		ScopedTimer timer("create vertices");
+		// Create vertices
+		for (const auto& draw_point : collected_points)
+			createVertex(draw_point, 1);
+	}
 
 	// Create lines
 	unsigned nl_start = nLines();
-	for (unsigned a = 0; a < collected_points.size() - 1; a++)
 	{
-		// Check for intersections
-		Seg2d line_seg{ collected_points[a], collected_points[a + 1] };
-		auto  intersect = lines().cutPoints(line_seg);
-		log::info(2, "{} intersect points", intersect.size());
-
-		// Create line normally if no intersections
-		if (intersect.empty())
-			createLine(line_seg.tl, line_seg.br, 1);
-		else
+		ScopedTimer timer("create lines");
+		for (unsigned a = 0; a < collected_points.size() - 1; a++)
 		{
-			// Intersections exist, create multiple lines between intersection points
+			// Check for intersections
+			Seg2d line_seg{ collected_points[a], collected_points[a + 1] };
+			auto  intersect = lines().cutPoints(line_seg);
+			log::info(2, "{} intersect points", intersect.size());
 
-			// From first point to first intersection
-			createLine(line_seg.tl, intersect.front(), 1);
+			// Create line normally if no intersections
+			if (intersect.empty())
+				createLine(line_seg.tl, line_seg.br, 1);
+			else
+			{
+				// Intersections exist, create multiple lines between intersection points
 
-			// Between intersection points
-			for (unsigned p = 0; p < intersect.size() - 1; p++)
-				createLine(intersect[p], intersect[p + 1], 1);
+				// From first point to first intersection
+				createLine(line_seg.tl, intersect.front(), 1);
 
-			// From last intersection to next point
-			createLine(intersect.back(), collected_points[a + 1], 1);
+				// Between intersection points
+				for (unsigned p = 0; p < intersect.size() - 1; p++)
+					createLine(intersect[p], intersect[p + 1], 1);
+
+				// From last intersection to next point
+				createLine(intersect.back(), collected_points[a + 1], 1);
+			}
 		}
 	}
 
 	// Build new sectors for newly created lines
 	vector<MapLine*> new_lines;
-	for (unsigned a = nl_start; a < nLines(); a++)
-		new_lines.push_back(line(a));
-	correctSectors(new_lines);
+	{
+		ScopedTimer timer("correct sectors");
+		for (unsigned a = nl_start; a < nLines(); a++)
+			new_lines.push_back(line(a));
+		log::debug(fmt::format("About to correct sectors for {} lines", new_lines.size()));
+		correctSectors(new_lines);
+	}
 
 	// Check for and attempt to correct invalid lines
 	vector<MapLine*> invalid_lines;
-	for (auto& new_line : new_lines)
 	{
-		if (new_line->s1())
-			continue;
+		ScopedTimer timer("correct sectors (2nd)");
+		for (auto& new_line : new_lines)
+		{
+			if (new_line->s1())
+				continue;
 
-		new_line->flip();
-		invalid_lines.push_back(new_line);
+			new_line->flip();
+			invalid_lines.push_back(new_line);
+		}
+		correctSectors(invalid_lines);
 	}
-	correctSectors(invalid_lines);
 }
 
 // -----------------------------------------------------------------------------

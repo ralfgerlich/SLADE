@@ -33,11 +33,12 @@
 #include "CurveTool.h"
 #include "MapEditor/MapEditContext.h"
 #include "MapEditor/SectorBuilder.h"
-#include "Utility/MathStuff.h"
 #include "SLADEMap/SLADEMap.h"
 #include "SLADEMap/MapObject/MapLine.h"
 #include "SLADEMap/MapObject/MapSector.h"
 #include "SLADEMap/MapObject/MapSide.h"
+#include "Utility/MathStuff.h"
+#include "Utility/Profile.h"
 
 using namespace slade;
 using namespace mapeditor;
@@ -108,14 +109,20 @@ void CurveTool::applyCurve(Curve& curve)
 	points.push_back(curve.lineStart());
 	points.insert(points.end(), curve_points.begin(), curve_points.end());
 	points.push_back(curve.lineEnd());
-	context_->map().createPolyline(points);
+	{
+		ScopedTimer collection_timer("polyline creation");
+		context_->map().createPolyline(points);
+	}
 
 	// Then update the sectors and remove the lines
 	MapSector *back_sector = curve.backSector();
 
 	// Trace the outline of the front sector
 	SectorBuilder sector_builder;
-	sector_builder.traceSector(&context_->map(), curve.line, !curve_flip);
+	{
+		ScopedTimer collection_timer("sector tracing");
+		sector_builder.traceSector(&context_->map(), curve.line, !curve_flip);
+	}
 
 	if (!back_sector)
 	{
@@ -123,28 +130,40 @@ void CurveTool::applyCurve(Curve& curve)
 		// This is independent of whether the front face was just created (due to closing
 		// the line with the curve), or whether there already was a face on that side
 
-		// Go through all inner sides of the front face and remove them
 		std::vector<unsigned> sides_to_remove;
-		for (const SectorBuilder::Edge& edge: sector_builder.edges())
 		{
-			const MapSide *side = (edge.front ? edge.line->s1() : edge.line->s2());
+			ScopedTimer collection_timer("side collection");
+			// Go through all inner sides of the front face and remove them
+			for (const SectorBuilder::Edge& edge: sector_builder.edges())
+			{
+				const MapSide *side = (edge.front ? edge.line->s1() : edge.line->s2());
 
-			if (side)
-				sides_to_remove.push_back(side->index());
+				if (side)
+					sides_to_remove.push_back(side->index());
+			}
 		}
 
-		context_->map().removeSides(sides_to_remove);
+		{
+			ScopedTimer removal_timer("side collection");
+			context_->map().removeSides(sides_to_remove);
+		}
 	}
 	else
 	{
 		// The back sector spills over into the front sector
 		// We copy the back sector to all parts of the front sector
 
-		sector_builder.createSector(back_sector);
+		{
+			ScopedTimer removal_timer("sector creation");
+			sector_builder.createSector(back_sector);
+		}
 	}
 
-	// Finally remove the original line
-	context_->map().removeLine(curve.line);
+	{
+		ScopedTimer removal_timer("line removal");
+		// Finally remove the original line
+		context_->map().removeLine(curve.line);
+	}
 }
 
 // -----------------------------------------------------------------------------
